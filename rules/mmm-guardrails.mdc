@@ -22,3 +22,9 @@ Always obey the rules defined in `rules/01-privacy-and-boundaries.md` and `rules
   - Explicitly instructs Qwen to output plain ```python code blocks and NEVER output JSON tool-call objects.
   - Requires `pytest` test functions (`monkeypatch`, `tmp_path`, `pytest.raises`) rather than `unittest.TestCase`.
   - Uses package imports (`from mmm...`) rather than `from src.mmm...`.
+
+## Editing Existing Files with Zed + Local Qwen (No Tool-Call Chaining)
+- **Assume Qwen cannot read files from disk automatically:** Always include a short **Zed Context** note telling the user to attach or paste the current contents of the target file(s) into the Zed chat.
+- **Prefer one file per Qwen prompt:** For tasks touching both source and test files, provide **Prompt A (source file)** and **Prompt B (test file)** separately rather than asking for two complete files in one turn.
+- **Anchor existing contracts explicitly:** List the exact existing classes, enums, dataclass options (`frozen=True`, defaults), and function signatures to preserve, and state whether a new helper is a standalone function or a method.
+- **Keep output rules strict:** Request plain ```python code blocks only—no JSON tool calls, no diffs, `from mmm...` imports, and `pytest` functions.
