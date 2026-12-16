@@ -1,0 +1,24 @@
+---
+description: Core privacy, data-segregation, and Milestone 1 .nfo roundtrip guardrails for Media Meta Map
+globs: ["**/*.py", "**/*.sql", "**/*.md", "pyproject.toml"]
+alwaysApply: true
+---
+
+# Media Meta Map — Active Guardrails
+
+Always obey the rules defined in `rules/01-privacy-and-boundaries.md` and `rules/02-architecture-and-scope.md`:
+1. Never hardcode local paths, personal media titles, or database files in the repo. Resolve all runtime storage via `MMM_DATA_DIR`.
+2. Keep the M1 stages (`Parse` -> SQLite `Store`/`Load` -> `Render` -> semantic `Compare`) strictly decoupled. Optional local Neo4j projection is after the SQLite roundtrip is green and is not on the regen path.
+3. Keep each `.py` module under ~200 lines for local Ollama (`qwen2.5-coder:14b`) compatibility.
+4. Do not implement parked work during Milestone 1: Scrapy crawlers, entity resolution, Go content scanner, CMP-03 Docker, DocumentDB, or UI.
+5. Tests use fictional sanitized `.nfo` fixtures only. Never read or write `C:\media-meta-map` from unit tests.
+
+# Cursor Hand-Off & Scaffolding Rules (MMM M1)
+
+- **Scope:** Keep Milestone 1 focused strictly on Python `.nfo` ingest -> SQLite (and optional local Neo4j on `bolt://localhost:7687`) -> `.nfo` regeneration roundtrip and `pytest` verification. Do not pull in Scrapy/Wikidata/Wikipedia, `CMP-03` Docker work, or Go unless explicitly requested.
+- **Empty File Scaffolding:** When preparing a task, scaffold empty target files (e.g., `src/mmm/...`, `tests/test_...`) at their exact paths so the user only has to paste code into existing files.
+- **One Operation Per Task:** Scope each task in `tasks.md` to one focused function/method/module with explicit inputs, outputs, storage/IO target (`C:\media-meta-map` or `tests/` fixtures), edge cases ("warts"), and exact `pytest` verification.
+- **Pastable Qwen Prompt Block:** Include a ready-to-paste prompt for local `qwen2.5-coder:14b` in Zed that:
+  - Explicitly instructs Qwen to output plain ```python code blocks and NEVER output JSON tool-call objects.
+  - Requires `pytest` test functions (`monkeypatch`, `tmp_path`, `pytest.raises`) rather than `unittest.TestCase`.
+  - Uses package imports (`from mmm...`) rather than `from src.mmm...`.
