@@ -1,4 +1,4 @@
-from xml.etree.ElementTree import Element
+from xml.etree.ElementTree import Element, fromstring
 
 from mmm.nfo.model import Credit, NfoRecord, NfoType, UniqueId
 
@@ -6,27 +6,53 @@ from mmm.nfo.model import Credit, NfoRecord, NfoType, UniqueId
 class NfoParseError(Exception):
     """Custom exception for NFO parsing errors."""
 
+# Plex/Jellyfin sidecars often use named tags instead of (or as well as) uniqueid.
+_SOURCE_ID_TAGS = {
+    "imdbid": "imdb",
+    "tmdbid": "tmdb",
+    "tvdbid": "tvdb",
+    "imdb": "imdb",
+    "tmdb": "tmdb",
+    "tvdb": "tvdb",
+}
+
+
 def parse_unique_ids(parent: Element) -> list[UniqueId]:
-    unique_ids = []
+    unique_ids: list[UniqueId] = []
+    seen: set[tuple[str, str]] = set()
     default_set = False
 
-    for child in parent:
-        if child.tag == 'uniqueid':
-            id_type = child.get('type')
-            if id_type is None:
-                continue
-            if child.text is None:
-                continue
-            id_value = child.text.strip()
-            if not id_value:
-                continue
-
+    def _add(id_type: str, id_value: str, is_default: bool) -> None:
+        nonlocal default_set
+        key = (id_type, id_value)
+        if key in seen:
+            return
+        seen.add(key)
+        if is_default and not default_set:
+            default_set = True
+        else:
             is_default = False
-            if child.get('default') == 'true' and not default_set:
-                is_default = True
-                default_set = True
+        unique_ids.append(
+            UniqueId(id_type=id_type, id_value=id_value, is_default=is_default)
+        )
 
-            unique_ids.append(UniqueId(id_type=id_type, id_value=id_value, is_default=is_default))
+    for child in parent:
+        if child.text is None:
+            raw = ""
+        else:
+            raw = child.text.strip()
+
+        if child.tag in ("uniqueid", "customid"):
+            id_type = child.get("type")
+            if not id_type or not raw:
+                continue
+            _add(id_type, raw, child.get("default") == "true")
+            continue
+
+        mapped = _SOURCE_ID_TAGS.get(child.tag)
+        if mapped is None or not raw:
+            continue
+        _add(mapped, raw, False)
 
     return unique_ids
 
@@ -94,9 +120,13 @@ def parse_movie_element(element: Element) -> NfoRecord:
     else:
         year = None
 
+    releasedate = element.findtext("releasedate")
+    if releasedate is not None:
+        releasedate = releasedate.strip() or None
+
     plot = element.findtext('plot')
-    if plot and not plot.strip():
-        plot = None
+    if plot is not None:
+        plot = plot.strip() or None
 
     unique_ids = parse_unique_ids(element)
     genres = parse_genres(element)
@@ -106,8 +136,22 @@ def parse_movie_element(element: Element) -> NfoRecord:
         nfo_type=NfoType.movie,
         title=title.strip(),
         year=year,
+        releasedate=releasedate,
         plot=plot,
         unique_ids=unique_ids,
         genres=genres,
         credits=credits
     )
+
+def parse_nfo_bytes(data: bytes) -> NfoRecord:
+    try:
+        root = fromstring(data)
+    except Exception as e:
+        raise NfoParseError(f"Failed to parse XML: {e}")
+
+    if root.tag == 'movie':
+        return parse_movie_element(root)
+    elif root.tag == 'tvshow':
+        raise NfoParseError('TV NFO parsing is out of scope.')
+    else:
+        raise NfoParseError(f'Unsupported root tag: {root.tag}')

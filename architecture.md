@@ -34,6 +34,7 @@ Optional side path:
 - External Upstream Crawlers (Wikidata / Wikipedia / Scrapy): Parked until M1 .nfo roundtrip and data contracts stabilise.
 - CMP-03 (RW-0925-Data) Docker Stack & Neo4j: Deferred until local CMP-02 M1 roundtrip and schema contracts are proven.
 - Go Content Scanner: Deferred to M3 for media/filesystem scanning on CMP-03.
+- TV / episode .nfo (`tvshow`, `episodedetails`): Parked until the movie roundtrip is proven.
 
 ---
 
@@ -63,19 +64,22 @@ Optional side path:
 - **item_key:** first `UniqueId` with `is_default` True, else the first id, else `{nfo_type}|{title}|{year or empty}`. Id form is `{id_type}:{id_value}`.
 - **Child-row order:** document order, stored with `position` starting at 0.
 - **Tables:**
-  - `nfo_item(item_key TEXT PRIMARY KEY, nfo_type TEXT NOT NULL, title TEXT NOT NULL, year INTEGER, plot TEXT)`
+  - `nfo_item(item_key TEXT PRIMARY KEY, nfo_type TEXT NOT NULL, title TEXT NOT NULL, year INTEGER, releasedate TEXT, plot TEXT)`
   - `nfo_unique_id(item_key, position, id_type, id_value, is_default INTEGER NOT NULL)` PK `(item_key, position)`, FK `ON DELETE CASCADE`
   - `nfo_genre(item_key, position, genre)` PK `(item_key, position)`, same FK
   - `nfo_credit(item_key, position, credit_type, name, role)` PK `(item_key, position)`, same FK
-- **M1 nfo_type:** `movie` and `tvshow` only. `episodedetails` is queued after those roundtrips.
+- **M1 nfo_type:** `movie` only. `NfoType.tvshow` may remain on the enum unused. `tvshow` / `episodedetails` are parked.
+- **Sidecar, not domain (locked with Gemini):** `nfo_item` is one `.nfo` document (DTO). Do not rename to `movie`. Canonical `Movie` / `Person` nodes and regen-from-graph wait until entity resolution; review then. Optional T22 Neo4j `(:NfoItem)` is a copy of this sidecar, not M4 `(:Movie)`.
 
 ## 4. Roundtrip & "Warts" Handling Rules
 
 1. Single-Operation Boundaries (Zed + Qwen): Each task in tasks.md targets one focused operation/function/method with explicit inputs, outputs, storage target, edge cases, and pytest verification.
 2. Distinguishing Cosmetic XML Diffs from Semantic Mismatches:
    - Cosmetic XML differences: Indentation/whitespace, attribute/element ordering where schema-neutral, or empty/omitted optional tags—handle via parsed XML / canonical element comparison or explicit field preservation.
-   - Semantic / data mismatches: Missing or altered <uniqueid> values (e.g., IMDb/TMDb/TVDb), changed titles/years/credits/relationships, or malformed XML—must fail roundtrip verification or surface clear errors.
-3. "Wart" Edge Cases to Test: Missing optional tags, multiple IDs/genres/credits/actors, malformed XML inputs, and optional local Neo4j unavailability when running SQLite-only checks.
+   - Semantic / data mismatches: Missing or altered <uniqueid> values (e.g., IMDb/TMDb/TVDb), changed titles/years/<releasedate>, credits/relationships, or malformed XML—must fail roundtrip verification or surface clear errors.
+3. "Wart" Edge Cases to Test: Missing optional tags, empty <role>/<customid>, Plex-style <releasedate> (YYYY-MM-DD) alongside <year>, multiple IDs/genres/credits/actors, malformed XML inputs, and optional local Neo4j unavailability when running SQLite-only checks.
+4. External IDs: store as UniqueId. Inbound tags include uniqueid, customid with a type attribute, and named source tags (imdbid/imdb, tmdbid/tmdb, tvdbid/tvdb). Empty customid is skipped. Regen emits uniqueid only; tag-name differences are cosmetic if type+value match.
+5. Parked movie sidecar fields (do not model in this spike): <studio>, <runtime>, actor <thumb>, and xmlns-like attributes on <movie>. Empty omitted tags are cosmetic; dropping releasedate or a source id is not.
 
 ---
 

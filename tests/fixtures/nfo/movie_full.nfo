@@ -1,0 +1,16 @@
+<movie>
+  <title>Example Harbor</title>
+  <year>1999</year>
+  <releasedate>1999-07-01</releasedate>
+  <plot>A fictional harbor story.</plot>
+  <uniqueid type="imdb" default="true">tt0000001</uniqueid>
+  <uniqueid type="tmdb">42</uniqueid>
+  <genre>Drama</genre>
+  <genre>Comedy</genre>
+  <actor>
+    <name>Ada Example</name>
+    <role>Captain</role>
+  </actor>
+  <director>Lee Example</director>
+  <credits>Sam Example</credits>
+</movie>

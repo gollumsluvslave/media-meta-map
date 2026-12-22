@@ -35,12 +35,13 @@ Existing media and `.nfo` / artwork sidecars are being migrated across the `0925
 
 ### Scope (In)
 1. **Config & External Data Bootstrap:** Resolve `MMM_DATA_DIR` (`C:\media-meta-map`) cleanly and keep runtime outputs/databases outside Git and cloud sync.
-2. **`.nfo` Parse & Model Layer:** Parse `.nfo` XML (`<movie>` / `<tvshow>` elements, core fields, `<uniqueid>` entries, credits/genres/tags as applicable) into typed Python models while preserving or explicitly handling optional/missing fields.
+2. **`.nfo` Parse & Model Layer:** Parse movie `.nfo` XML (`<movie>` root, core fields, `<uniqueid>` entries, credits/genres as applicable) into typed Python models while preserving or explicitly handling optional/missing fields.
 3. **SQLite & Optional Local Neo4j Persistence:** Persist parsed `.nfo` records/relationships into SQLite under `C:\media-meta-map`, with optional projection to a local Neo4j instance (`bolt://localhost:7687`) when enabled/available.
 4. **`.nfo` Regeneration & Roundtrip Verification:** Regenerate `.nfo` XML from stored SQLite state and verify roundtrip fidelity against fixture `.nfo` inputs—explicitly distinguishing cosmetic XML differences (whitespace, indentation, element ordering) from semantic data or ID/relationship mismatches.
 5. **Operation-Scoped `pytest` Suite:** Unit tests covering individual operations, edge cases ("warts" such as missing tags, multiple IDs/genres/credits, malformed XML), and roundtrip checks on sanitized fixtures.
 
 ### Scope (Out — Deferred / Parked for M1)
+- `<tvshow>` / `episodedetails` `.nfo` parse, render, and roundtrip until the movie pipeline is proven.
 - Bulk upstream scraping (Wikidata/Wikipedia/TMDb/TVDb/MusicBrainz) and full enrichment until `.nfo` roundtrip fidelity and schema contracts are proven.
 - `03_mmm` Docker stack / Neo4j deployment on `CMP-03` until local `CMP-02` `.nfo` roundtrip and schema stabilise.
 - Entity resolution / cross-source deduplication (`mmm_core.db`) and Go Content Scanner (M2/M3).
@@ -51,7 +52,7 @@ Existing media and `.nfo` / artwork sidecars are being migrated across the `0925
 - [ ] `pytest` unit tests pass on sanitized fixtures covering single operations, edge cases ("warts"), and roundtrip fidelity checks.
 - [ ] `spec.md`, `architecture.md`, and `tasks.md` reflect M1 completion and queue next steps cleanly.
 
-> **Next Step:** Execute `tasks.md` one operation at a time in Zed + local Qwen (`qwen2.5-coder` via Ollama) on `CMP-02`. Do not implement the whole file in one agent turn.
+> **Next Step:** Movie `.nfo` SQLite roundtrip (T17) is green. Optional Neo4j projection (T22) is skipped until local bolt env is set. Human smoke on sample data under `C:\media-meta-map` is the remaining M1 check if wanted; otherwise park and review domain `Movie` later.
 
 ---
 
@@ -65,6 +66,8 @@ Existing media and `.nfo` / artwork sidecars are being migrated across the `0925
 
 ## Parking Lot
 > Out-of-scope ideas and future expansions logged in 1–2 lines without expanding Milestone 1.
+- [ ] **Canonical `Movie` / `Person` SQLite+Neo4j (replace sidecar `nfo_item`):** Park until movie `.nfo` roundtrip is proven; review when the domain is firm. M1 keeps `nfo_*` as the sidecar document.
+- [ ] **TV / episode `.nfo` (`<tvshow>`, `episodedetails`):** Park until the movie roundtrip is solid; few TV holdings and lower Plex/Jellyfin priority.
 - [ ] **Scrapy / `scrapy-poet` Upstream Spiders (Wikidata / Wikipedia / MusicBrainz):** Park clean upstream crawling and raw replay cache until M1 `.nfo` ingest/regen roundtrip is solid.
 - [ ] **Go Content Scanner & Shared SQLite WAL:** Defer Go implementation and concurrent SQLite WAL/busy-timeout conventions to M3.
 - [ ] **Local LLM Assisted Entity Matching:** Evaluate local Ollama models for ambiguous cross-source matching during M2.

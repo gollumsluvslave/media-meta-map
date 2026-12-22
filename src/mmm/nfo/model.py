@@ -24,6 +24,7 @@ class NfoRecord:
     nfo_type: NfoType
     title: str
     year: int | None = None
+    releasedate: str | None = None
     plot: str | None = None
     unique_ids: list[UniqueId] = field(default_factory=list)
     genres: list[str] = field(default_factory=list)
