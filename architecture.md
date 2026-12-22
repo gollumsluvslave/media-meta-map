@@ -2,7 +2,7 @@
 
 - Repo Root: C:\dev\media-meta-map
 - External Data Root: %MMM_DATA_DIR% (C:\media-meta-map on 0925-DEV; strictly git-ignored and excluded from Google Drive sync)
-- Active Scope: Milestone 1 — .nfo Ingest -> SQLite / Optional Local Neo4j -> .nfo Regeneration Roundtrip in Python (CMP-02 / 0925-DEV)
+- Active Scope: Milestone 1 complete — movie .nfo sidecar roundtrip (Python). Next: parked TV nfo / M2 Movie domain.
 
 ---
 

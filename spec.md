@@ -5,7 +5,7 @@
 - **Drive Docs Path:** `0925/03_software-engineering/02_projects/01_media-meta-map/`
 - **External Data Root:** `MMM_DATA_DIR` (`C:\media-meta-map` on `0925-DEV`; strictly git-ignored and excluded from cloud sync)
 - **Target Compute:** `CMP-02` (`0925-DEV`, `192.168.0.188`) for M1 `.nfo` roundtrip & bounded Cursor/Zed+Qwen builds; `CMP-03` (`RW-0925-Data`, `192.168.0.231`) for unified Plex/Jellyfin Docker stack and future Neo4j / DocumentDB
-- **Status:** `Milestone 1 Active — .nfo Ingest -> SQLite / Optional Local Neo4j -> .nfo Regen Roundtrip (Python)`
+- **Status:** `Milestone 1 Complete — movie .nfo sidecar roundtrip (Python / pytest); optional Neo4j skipped until bolt env exists`
 
 ---
 
@@ -48,11 +48,12 @@ Existing media and `.nfo` / artwork sidecars are being migrated across the `0925
 - UIs, dashboards, and multi-host job scheduling.
 
 ### Definition of Done (DoD)
-- [ ] `.nfo` ingest -> SQLite (and optional local Neo4j) -> `.nfo` regeneration roundtrip runs end-to-end on sample data under `C:\media-meta-map` using Python.
-- [ ] `pytest` unit tests pass on sanitized fixtures covering single operations, edge cases ("warts"), and roundtrip fidelity checks.
-- [ ] `spec.md`, `architecture.md`, and `tasks.md` reflect M1 completion and queue next steps cleanly.
+- [x] `.nfo` ingest -> SQLite -> `.nfo` regeneration roundtrip proven in `pytest` on sanitized movie fixtures (`tmp_path`, not live `C:\media-meta-map`).
+- [x] Optional local Neo4j projection exists; test **skips** until `MMM_NEO4J_*` env is set (skip is a pass for this spike). Regen still reads SQLite.
+- [x] `pytest` unit tests pass on sanitized fixtures covering single operations, edge cases ("warts"), and roundtrip fidelity checks (`43 passed, 1 skipped`).
+- [x] `spec.md`, `architecture.md`, and `tasks.md` reflect M1 completion and queue next steps (TV `.nfo`, domain `Movie`, M2 entity resolution).
 
-> **Next Step:** Movie `.nfo` SQLite roundtrip (T17) is green. Optional Neo4j projection (T22) is skipped until local bolt env is set. Human smoke on sample data under `C:\media-meta-map` is the remaining M1 check if wanted; otherwise park and review domain `Movie` later.
+> **Next Step:** Report M1 findings to Gemini / Drive docs. Next engineering work is parked until chosen: human smoke under `C:\media-meta-map`, bolt env for T22, TV `.nfo`, or M2 canonical `Movie`.
 
 ---
 

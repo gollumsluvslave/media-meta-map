@@ -1,6 +1,8 @@
 # Execution Tasks: Media Meta Map (MMM)
 
-## Active Milestone: Milestone 1 — `.nfo` ingest → SQLite → regen (Python)
+## Milestone 1 — complete (movie `.nfo` sidecar roundtrip)
+
+`43 passed, 1 skipped` (`test_neo4j_project` skips without bolt env). T0–T17 and T22 are done. TV nfo and domain `Movie` remain queued.
 
 ### How this loop works now
 
@@ -29,7 +31,7 @@ Cursor scaffolds empty files. Cursor does not implement the functions.
 - [x] `.venv` exists. Do not recreate it.
 - [x] Package import works (`src/mmm/__init__.py`).
 - [ ] `C:\media-meta-map` exists and is outside Git / Google Drive.
-- [ ] Optional: Neo4j Desktop at `bolt://localhost:7687` (unused until T22).
+- [ ] Optional: Neo4j Desktop at `bolt://localhost:7687` (T22 skips until this exists).
 
 ### Shared contracts
 
